@@ -36,7 +36,6 @@ palm_detector = MPPalmDet(
     nmsThreshold=0.3,
     scoreThreshold=0.6,
     topK=500,
-    keepTopK=50,
     backendId=cv2.dnn.DNN_BACKEND_OPENCV,
     targetId=cv2.dnn.DNN_TARGET_CPU,
 )
