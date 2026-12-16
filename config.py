@@ -14,6 +14,7 @@ FRAME_HEIGHT = 240
 GESTURE_COOLDOWN_SEC = 0.45
 MIN_DETECTION_CONF = 0.65
 MIN_TRACKING_CONF = 0.55
+HAND_MODEL_PATH = "models/hand_landmarker.task"
 
 # Server & Logging
 HOST = "0.0.0.0"
