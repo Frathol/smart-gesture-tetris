@@ -1,4 +1,3 @@
-
 venv/
 .venv/
 __pycache__/
@@ -7,3 +6,5 @@ logs/*.csv
 *.png
 !docs/assets/*.png
 .DS_Store
+docs/assets/infer_*.jpg
+docs/assets/*_backup.csv
