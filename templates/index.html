@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Smart Gesture Tetris — Edge AI Console</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="status-dot" id="sse-dot"></span>
+        <div>
+          <h1>SMART GESTURE TETRIS</h1>
+          <p class="subtitle">Offline Edge-AI Motor Training Console &bull; Raspberry Pi 5</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="badge" id="sse-status">CONNECTING...</span>
+        <span class="host-tag">{{ server_ip }}:{{ port }}</span>
+      </div>
+    </header>
+
+    <main class="console-grid">
+      <!-- KOLOM KIRI: LIVE CAMERA & PANDUAN GESTUR -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Live Vision Feed</h2>
+          <span class="pill" id="v-hand">NO HAND</span>
+        </div>
+        <div class="camera-box">
+          <img src="/video_feed" alt="Live Camera Feed" id="cam-stream" />
+        </div>
+
+        <div class="gesture-live">
+          <span class="muted">DETECTED GESTURE</span>
+          <strong id="v-gesture">NONE</strong>
+          <span class="mono-small" id="v-pattern">pattern: 0000 | conf: 0.00</span>
+        </div>
+
+        <div class="legend">
+          <h3>Kontrol Hibrida</h3>
+          <ul>
+            <li><span class="key">1 Jari (Telunjuk)</span><span>Geser Kiri (LEFT)</span></li>
+            <li><span class="key">2 Jari (Peace / V)</span><span>Geser Kanan (RIGHT)</span></li>
+            <li><span class="key">5 Jari (Terbuka)</span><span>Putar Balok (ROTATE)</span></li>
+            <li><span class="key">Kepalan (Fist)</span><span>Turun Cepat (SOFT DROP)</span></li>
+            <li><span class="key hw">Btn 1 Singkat</span><span>Hard Drop Instan</span></li>
+            <li>
+              <span class="key hw">Btn 1 Tahan 1.5s</span><span>Start / Pause / Restart</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- KOLOM TENGAH: PAPAN GAME TETRIS -->
+      <section class="panel game-panel">
+        <div class="game-top">
+          <div class="stat-box"><span>SCORE</span><strong id="g-score">0</strong></div>
+          <div class="stat-box"><span>LINES</span><strong id="g-lines">0</strong></div>
+          <div class="stat-box"><span>LEVEL</span><strong id="g-level">1</strong></div>
+        </div>
+
+        <div class="board-stage">
+          <canvas id="tetris-board" width="300" height="600"></canvas>
+          <div class="overlay" id="game-overlay">
+            <div class="overlay-title" id="overlay-title">READY</div>
+            <p class="overlay-desc" id="overlay-desc">
+              Tekan START, tombol fisik (tahan 1.5s), atau tombol Space
+            </p>
+            <button class="btn primary" id="btn-overlay-start">START GAME</button>
+          </div>
+        </div>
+
+        <div class="game-actions">
+          <button class="btn primary" id="btn-pause">START / PAUSE</button>
+          <button class="btn" id="btn-restart">RESTART</button>
+          <button class="btn" id="btn-drop">HARD DROP</button>
+        </div>
+        <p class="kbd-hint">
+          Keyboard fallback: &larr; &rarr; gerak &bull; &uarr; putar &bull; &darr; soft drop &bull;
+          Space hard drop &bull; P pause
+        </p>
+      </section>
+
+      <!-- KOLOM KANAN: NEXT PIECE, EDGE AI TELEMETRY & I/O -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Next Piece</h2>
+          <span class="pill" id="g-state">READY</span>
+        </div>
+        <div class="next-wrap">
+          <canvas id="next-piece" width="120" height="100"></canvas>
+          <div class="danger-tag" id="danger-banner" hidden>DANGER ZONE (&gt;75%)</div>
+        </div>
+
+        <div class="section-block">
+          <h3>Edge AI Telemetry</h3>
+          <div class="metric-grid">
+            <div class="metric"><span>VISION FPS</span><strong id="t-fps">0.0</strong></div>
+            <div class="metric"><span>LATENCY</span><strong id="t-lat">0.0 ms</strong></div>
+            <div class="metric"><span>CPU TEMP</span><strong id="t-temp">-- &deg;C</strong></div>
+            <div class="metric"><span>LAST CMD</span><strong id="t-cmd">-</strong></div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h3>Hardware I/O Status</h3>
+          <div class="io-list">
+            <div><span>OLED 0.96" I2C</span><span class="pill" id="io-oled">OFF</span></div>
+            <div><span>Button 1 (GPIO17)</span><span class="pill" id="io-btn1">IDLE</span></div>
+            <div><span>Status LED (GPIO22)</span><span class="pill" id="io-led1">OFF</span></div>
+            <div><span>Buzzer PWM (GPIO18)</span><span class="pill" id="io-buz">STANDBY</span></div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h3>Input Event Feed</h3>
+          <ul class="event-feed" id="event-feed"></ul>
+          <div class="downloads">
+            <a href="/unduh/session">session_log.csv</a>
+            <a href="/unduh/inference">inference_log.csv</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='tetris.js') }}"></script>
+    <script src="{{ url_for('static', filename='client.js') }}"></script>
+  </body>
+</html>

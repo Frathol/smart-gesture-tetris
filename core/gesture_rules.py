@@ -73,7 +73,8 @@ def classify_landmarks(landmarks):
         d_pip_mcp = _dist(landmarks[pip_i], landmarks[mcp_i])
 
         # Jari dianggap terangkat bila ujung jauh lebih panjang dari sendi tengah
-        extended = (d_tip_wrist > d_pip_wrist * 1.12) and (d_tip_mcp > d_pip_mcp * 1.10)
+        # extended = (d_tip_wrist > d_pip_wrist * 1.12) and (d_tip_mcp > d_pip_mcp * 1.10)
+        extended = (d_tip_wrist > d_pip_wrist * 1.08) and (d_tip_mcp > d_pip_mcp * 1.05)
         states.append(1 if extended else 0)
 
     pattern = tuple(states)
@@ -81,7 +82,7 @@ def classify_landmarks(landmarks):
         return "LEFT", pattern
     if pattern == (1, 1, 0, 0):
         return "RIGHT", pattern
-    if pattern == (1, 1, 1, 1):
+    if pattern in ((1, 1, 1, 1), (1, 1, 1, 0)):
         return "ROTATE", pattern
     if pattern == (0, 0, 0, 0):
         return "SOFT_DROP", pattern
