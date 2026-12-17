@@ -45,9 +45,10 @@
             <li><span class="key">2 Jari (Peace / V)</span><span>Geser Kanan (RIGHT)</span></li>
             <li><span class="key">5 Jari (Terbuka)</span><span>Putar Balok (ROTATE)</span></li>
             <li><span class="key">Kepalan (Fist)</span><span>Turun Cepat (SOFT DROP)</span></li>
-            <li><span class="key hw">Btn 1 Singkat</span><span>Hard Drop Instan</span></li>
+            <li><span class="key hw">Btn 1 (GPIO17)</span><span>Hard Drop Instan</span></li>
             <li>
-              <span class="key hw">Btn 1 Tahan 1.5s</span><span>Start / Pause / Restart</span>
+              <span class="key hw">Btn 2 (GPIO27)</span
+              ><span>Singkat: Pause &bull; Tahan 1.5s: Restart</span>
             </li>
           </ul>
         </div>
@@ -66,7 +67,7 @@
           <div class="overlay" id="game-overlay">
             <div class="overlay-title" id="overlay-title">READY</div>
             <p class="overlay-desc" id="overlay-desc">
-              Tekan START, tombol fisik (tahan 1.5s), atau tombol Space
+              Tekan START, Button 2 (GPIO27), atau tombol Space
             </p>
             <button class="btn primary" id="btn-overlay-start">START GAME</button>
           </div>
@@ -79,7 +80,7 @@
         </div>
         <p class="kbd-hint">
           Keyboard fallback: &larr; &rarr; gerak &bull; &uarr; putar &bull; &darr; soft drop &bull;
-          Space hard drop &bull; P pause
+          Space hard drop &bull; P pause &bull; R restart
         </p>
       </section>
 
@@ -109,8 +110,8 @@
           <div class="io-list">
             <div><span>OLED 0.96" I2C</span><span class="pill" id="io-oled">OFF</span></div>
             <div><span>Button 1 (GPIO17)</span><span class="pill" id="io-btn1">IDLE</span></div>
-            <div><span>Status LED (GPIO22)</span><span class="pill" id="io-led1">OFF</span></div>
-            <div><span>Buzzer PWM (GPIO18)</span><span class="pill" id="io-buz">STANDBY</span></div>
+            <div><span>Button 2 (GPIO27)</span><span class="pill" id="io-btn2">IDLE</span></div>
+            <div><span>Buzzer PWM (GPIO18)</span><span class="pill" id="io-buz">OFF</span></div>
           </div>
         </div>
 

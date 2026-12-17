@@ -40,14 +40,14 @@ function updateOverlay(state) {
     el("overlay-title").textContent = state.status;
     if (state.status === "PAUSED") {
       el("overlay-desc").textContent =
-        "Permainan dijeda. Tekan START atau tahan Button 1 (1.5s) untuk lanjut.";
+        "Permainan dijeda. Tekan RESUME atau Button 2 untuk lanjut (tahan 1.5s untuk restart).";
       el("btn-overlay-start").textContent = "RESUME";
     } else if (state.status === "GAMEOVER") {
       el("overlay-desc").textContent =
-        `Skor akhir: ${state.score} (${state.lines} baris). Tekan untuk main lagi.`;
+        `Skor akhir: ${state.score} (${state.lines} baris). Tekan Button 2 atau klik untuk main lagi.`;
       el("btn-overlay-start").textContent = "PLAY AGAIN";
     } else {
-      el("overlay-desc").textContent = "Tekan START, tombol fisik (tahan 1.5s), atau Space.";
+      el("overlay-desc").textContent = "Tekan START, Button 2 (GPIO27), atau tombol Space.";
       el("btn-overlay-start").textContent = "START GAME";
     }
   }
@@ -158,8 +158,8 @@ async function pollTelemetry() {
 
     setPill("io-oled", h.oled ? "ACTIVE" : "OFF", h.oled ? "ok" : "");
     setPill("io-btn1", h.btn_drop_pressed ? "PRESSED" : "IDLE", h.btn_drop_pressed ? "warn" : "");
-    setPill("io-led1", h.led_ok ? "ON" : "OFF", h.led_ok ? "ok" : "");
-    setPill("io-buz", h.buzzer_enabled ? "ACTIVE" : "STANDBY", h.buzzer_enabled ? "ok" : "");
+    setPill("io-btn2", h.btn_ctrl_pressed ? "PRESSED" : "IDLE", h.btn_ctrl_pressed ? "warn" : "");
+    setPill("io-buz", h.buzzer_enabled ? "ACTIVE" : "OFF", h.buzzer_enabled ? "ok" : "");
   } catch (err) {
     /* coba siklus berikutnya */
   }
