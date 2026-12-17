@@ -1,4 +1,4 @@
-"""GPIO hardware controller (1 control button, PWM buzzer, and I2C OLED HUD)."""
+"""GPIO hardware controller (1 control button, 2-pin Active Buzzer, and I2C OLED HUD)."""
 
 import threading
 import time
@@ -21,10 +21,11 @@ class HardwareController:
             self._init_gpio()
 
     def _init_gpio(self):
-        from gpiozero import Button, TonalBuzzer
+        from gpiozero import Button, Buzzer
 
         if config.ENABLE_BUZZER:
-            self._buzzer = TonalBuzzer(config.PIN_BUZZER)
+            self._buzzer = Buzzer(config.PIN_BUZZER)
+            self._buzzer.off()  # pastikan diam saat startup
 
         if config.ENABLE_BTN_CTRL:
             # 1 tombol kontrol: singkat = Start/Pause/Resume, tahan 1,5 dtk = Restart
@@ -37,18 +38,16 @@ class HardwareController:
             self._btn_ctrl.when_held = self._handle_ctrl_hold
             self._btn_ctrl.when_released = self._handle_ctrl_release
 
-    # --- Callback tombol ---
+    # --- Callback tombol (hening, tanpa bunyi buzzer) ---
     def _handle_ctrl_press(self):
         self._ctrl_was_held = False
 
     def _handle_ctrl_hold(self):
         self._ctrl_was_held = True
-        self.play_sfx("restart")
         self._on_event("RESTART", "button_hold")
 
     def _handle_ctrl_release(self):
         if not self._ctrl_was_held:
-            self.play_sfx("pause")
             self._on_event("TOGGLE_PAUSE", "button_short")
 
     # --- Feedback aktuator ---
@@ -57,38 +56,37 @@ class HardwareController:
         return
 
     def set_danger(self, active):
-        """Bunyikan nada peringatan saat tumpukan melewati batas bahaya (>75%)."""
-        if active:
-            self.play_sfx("danger")
+        """No-op: indikator danger hanya tampil di web lokal (tanpa bunyi buzzer)."""
+        return
 
-    def play_sfx(self, kind):
-        """Putar nada chiptune di thread terpisah jika Passive Buzzer aktif."""
+    def play_sfx(self, kind, count=1):
+        """Putar pola beep khusus LINE_CLEAR (per baris) & GAMEOVER (ritme kalah)."""
         if self._buzzer is None:
             return
-        patterns = {
-            "move": [("A4", 0.03)],
-            "rotate": [("C5", 0.04)],
-            "drop": [("E5", 0.05)],
-            "pause": [("D5", 0.06)],
-            "restart": [("C5", 0.06), ("G5", 0.08)],
-            "clear": [("C5", 0.07), ("E5", 0.07), ("G5", 0.12)],
-            "danger": [("A5", 0.07), ("F5", 0.07)],
-            "gameover": [("G4", 0.12), ("E4", 0.12), ("C4", 0.25)],
-        }
-        notes = patterns.get(kind)
-        if not notes:
+
+        if kind == "clear":
+            n = max(1, int(count))
+            # 1 beep singkat per baris yang di-clear (misal 2 baris -> 2x beep cepat)
+            pulses = [(0.08, 0.07 if i < n - 1 else 0.0) for i in range(n)]
+        elif kind == "gameover":
+            # Ritme kalah / sad trombone: "tet.. tet.. tet.. teeeeet"
+            pulses = [(0.18, 0.12), (0.18, 0.12), (0.18, 0.12), (0.65, 0.0)]
+        else:
             return
 
         def _worker():
             with self._lock:
                 try:
-                    for tone, dur in notes:
+                    for on_dur, off_dur in pulses:
                         if self._buzzer is None:
                             break
-                        self._buzzer.play(tone)
-                        time.sleep(dur)
-                    if self._buzzer is not None:
-                        self._buzzer.stop()
+                        self._buzzer.on()
+                        time.sleep(on_dur)
+                        if self._buzzer is None:
+                            break
+                        self._buzzer.off()
+                        if off_dur > 0:
+                            time.sleep(off_dur)
                 except Exception:
                     pass
 
@@ -109,7 +107,7 @@ class HardwareController:
         time.sleep(0.3)
         self.oled.close()
         if self._buzzer is not None:
-            self._buzzer.stop()
+            self._buzzer.off()
             self._buzzer.close()
             self._buzzer = None
         if self._btn_ctrl is not None:

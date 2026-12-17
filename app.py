@@ -109,8 +109,6 @@ def on_vision_action(action, info):
         }
     )
 
-    if hw is not None:
-        hw.play_sfx("rotate" if action == "ROTATE" else "move")
     if logger is not None:
         logger.log_session(action, "camera", score, lines, level, read_cpu_temp())
 
@@ -125,8 +123,6 @@ def on_hardware_event(action, source):
 
     event_bus.publish({"action": action, "source": source, "ts": round(time.time(), 3)})
 
-    if hw is not None and action == "HARD_DROP":
-        hw.play_sfx("drop")
     if logger is not None:
         logger.log_session(action, source, score, lines, level, read_cpu_temp())
 
@@ -246,6 +242,7 @@ def api_game_state():
 
     with state_lock:
         prev_danger = game_state["danger"]
+        prev_lines = game_state["lines"]
         game_state["status"] = status
         game_state["score"] = score
         game_state["lines"] = lines
@@ -256,14 +253,12 @@ def api_game_state():
         if danger != prev_danger:
             hw.set_danger(danger)
         if event == "LINE_CLEAR":
-            hw.flash_ok(times=2, on_time=0.07, off_time=0.07)
-            hw.play_sfx("clear")
+            cleared_count = max(1, lines - prev_lines)
+            hw.play_sfx("clear", count=cleared_count)
         elif event == "GAMEOVER":
-            hw.set_danger(True)
             hw.play_sfx("gameover")
         elif event in ("START", "RESTART"):
             hw.set_danger(False)
-            hw.flash_ok(times=1)
 
     if logger is not None and event in (
         "START",
