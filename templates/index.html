@@ -45,11 +45,10 @@
             <li><span class="key">2 Jari (Peace / V)</span><span>Geser Kanan (RIGHT)</span></li>
             <li><span class="key">5 Jari (Terbuka)</span><span>Putar Balok (ROTATE)</span></li>
             <li><span class="key">Kepalan (Fist)</span><span>Turun Cepat (SOFT DROP)</span></li>
-            <li><span class="key hw">Btn 1 (GPIO17)</span><span>Hard Drop Instan</span></li>
             <li>
-              <span class="key hw">Btn 2 (GPIO27)</span
-              ><span>Singkat: Pause &bull; Tahan 1.5s: Restart</span>
+              <span class="key hw">Btn Singkat (GPIO17)</span><span>Start / Pause / Resume</span>
             </li>
+            <li><span class="key hw">Btn Tahan 1.5s</span><span>Restart Game</span></li>
           </ul>
         </div>
       </section>
@@ -67,7 +66,7 @@
           <div class="overlay" id="game-overlay">
             <div class="overlay-title" id="overlay-title">READY</div>
             <p class="overlay-desc" id="overlay-desc">
-              Tekan START, Button 2 (GPIO27), atau tombol Space
+              Tekan START, tombol fisik (GPIO17), atau tombol Space
             </p>
             <button class="btn primary" id="btn-overlay-start">START GAME</button>
           </div>
@@ -109,8 +108,9 @@
           <h3>Hardware I/O Status</h3>
           <div class="io-list">
             <div><span>OLED 0.96" I2C</span><span class="pill" id="io-oled">OFF</span></div>
-            <div><span>Button 1 (GPIO17)</span><span class="pill" id="io-btn1">IDLE</span></div>
-            <div><span>Button 2 (GPIO27)</span><span class="pill" id="io-btn2">IDLE</span></div>
+            <div>
+              <span>Control Button (GPIO17)</span><span class="pill" id="io-btn1">IDLE</span>
+            </div>
             <div><span>Buzzer PWM (GPIO18)</span><span class="pill" id="io-buz">OFF</span></div>
           </div>
         </div>

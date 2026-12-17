@@ -1,4 +1,4 @@
-"""GPIO hardware controller (2 buttons, PWM buzzer, and I2C OLED HUD — no LEDs)."""
+"""GPIO hardware controller (1 control button, PWM buzzer, and I2C OLED HUD)."""
 
 import threading
 import time
@@ -14,7 +14,6 @@ class HardwareController:
         self._ctrl_was_held = False
 
         self.oled = OLEDDisplay(simulasi=simulasi)
-        self._btn_drop = None
         self._btn_ctrl = None
         self._buzzer = None
 
@@ -27,15 +26,8 @@ class HardwareController:
         if config.ENABLE_BUZZER:
             self._buzzer = TonalBuzzer(config.PIN_BUZZER)
 
-        if config.ENABLE_BTN_DROP:
-            # Button 1: langsung Hard Drop saat ditekan (zero delay)
-            self._btn_drop = Button(
-                config.PIN_BTN_DROP, bounce_time=config.BTN_BOUNCE_SEC
-            )
-            self._btn_drop.when_pressed = self._handle_hard_drop
-
         if config.ENABLE_BTN_CTRL:
-            # Button 2: tekan singkat = Start/Pause, tahan 1,5 dtk = Restart
+            # 1 tombol kontrol: singkat = Start/Pause/Resume, tahan 1,5 dtk = Restart
             self._btn_ctrl = Button(
                 config.PIN_BTN_CTRL,
                 bounce_time=config.BTN_BOUNCE_SEC,
@@ -46,21 +38,18 @@ class HardwareController:
             self._btn_ctrl.when_released = self._handle_ctrl_release
 
     # --- Callback tombol ---
-    def _handle_hard_drop(self):
-        self._on_event("HARD_DROP", "button1")
-
     def _handle_ctrl_press(self):
         self._ctrl_was_held = False
 
     def _handle_ctrl_hold(self):
         self._ctrl_was_held = True
         self.play_sfx("restart")
-        self._on_event("RESTART", "button2_hold")
+        self._on_event("RESTART", "button_hold")
 
     def _handle_ctrl_release(self):
         if not self._ctrl_was_held:
             self.play_sfx("pause")
-            self._on_event("TOGGLE_PAUSE", "button2_short")
+            self._on_event("TOGGLE_PAUSE", "button_short")
 
     # --- Feedback aktuator ---
     def flash_ok(self, times=1, on_time=0.08, off_time=0.08):
@@ -108,9 +97,6 @@ class HardwareController:
     def status(self):
         return {
             "oled": self.oled.enabled,
-            "btn_drop_pressed": bool(self._btn_drop.is_pressed)
-            if self._btn_drop
-            else False,
             "btn_ctrl_pressed": bool(self._btn_ctrl.is_pressed)
             if self._btn_ctrl
             else False,
@@ -126,6 +112,5 @@ class HardwareController:
             self._buzzer.stop()
             self._buzzer.close()
             self._buzzer = None
-        for btn in (self._btn_drop, self._btn_ctrl):
-            if btn is not None:
-                btn.close()
+        if self._btn_ctrl is not None:
+            self._btn_ctrl.close()

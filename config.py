@@ -1,19 +1,17 @@
 """Central configuration for pins (BCM), CSI camera, OLED, feature flags, and paths."""
 
-# Feature Flags (Full Hardware tanpa LED)
+# Feature Flags (Final: 1 Button + Passive Buzzer + OLED, tanpa LED)
 ENABLE_OLED = True
-ENABLE_BTN_DROP = True
 ENABLE_BTN_CTRL = True
 ENABLE_BUZZER = True
 
 # GPIO Pin Mapping (BCM)
-PIN_BTN_DROP = 17  # Physical Pin 11 - Hard Drop (instan)
-PIN_BTN_CTRL = 27  # Physical Pin 13 - Short: Start/Pause | Hold 1.5s: Restart
+PIN_BTN_CTRL = 17  # Physical Pin 11 - Short: Start/Pause | Hold 1.5s: Restart
 PIN_BUZZER = 18  # Physical Pin 12 - Passive Buzzer (PWM)
 
 # Button Timing
 BTN_BOUNCE_SEC = 0.05
-BTN_HOLD_SEC = 1.5  # Tahan 1,5 detik pada Button 2 -> RESTART
+BTN_HOLD_SEC = 1.5  # Tahan 1,5 detik -> RESTART
 
 # OLED I2C Configuration
 OLED_I2C_PORT = 1
